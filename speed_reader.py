@@ -539,7 +539,7 @@ class SpeedReader:
         """Calculate delay multiplier based on word characteristics."""
         multiplier = 1.0
         if word and word[-1] in '.!?;':
-            multiplier *= 1.5
+            multiplier *= 2.0
         clean_word = re.sub(r'[^\w]', '', word)
         if len(clean_word) > 10:
             multiplier *= 1.2

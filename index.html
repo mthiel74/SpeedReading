@@ -792,7 +792,7 @@
 
             getDelayMultiplier(word) {
                 let multiplier = 1.0;
-                if (word && /[.!?;]$/.test(word)) multiplier *= 1.5;
+                if (word && /[.!?;]$/.test(word)) multiplier *= 2.0;
                 const cleanWord = word.replace(/[^\w]/g, '');
                 if (cleanWord.length > 10) multiplier *= 1.2;
                 return multiplier;

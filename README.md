@@ -138,10 +138,10 @@ SpeedReading/
 Base delay per word: `60 / WPM` seconds
 
 Modifiers:
-- **Punctuation** (`.`, `!`, `?`, `;`): 1.5x delay
+- **Punctuation** (`.`, `!`, `?`, `;`): 2.0x delay
 - **Long words** (>10 characters): 1.2x delay
 
-These modifiers stack, so a long word ending with punctuation gets `1.5 × 1.2 = 1.8x` the base delay.
+These modifiers stack, so a long word ending with punctuation gets `2.0 × 1.2 = 2.4x` the base delay.
 
 ### Design Specifications
 
