@@ -41,7 +41,31 @@ The **pivot letter is displayed in red** and remains fixed at screen center. Thi
 
 ## Installation
 
-### Python Application
+### macOS Application (Recommended)
+
+Download the latest DMG from the [Releases](https://github.com/mthiel74/SpeedReading/releases) page:
+
+1. Open `SpeedReader-X.X.X-macOS.dmg`
+2. Drag **SpeedReader** to your **Applications** folder
+3. Launch from Applications or Spotlight
+
+### Build macOS App from Source
+
+To build the standalone macOS application yourself:
+
+```bash
+git clone https://github.com/mthiel74/SpeedReading.git
+cd SpeedReading
+./build_macos.sh
+```
+
+This creates:
+- `dist/SpeedReader.app` - The application bundle
+- `SpeedReader-1.0.0-macOS.dmg` - The installer
+
+Requirements: Python 3.8+, pip
+
+### Python Script (Cross-platform)
 
 1. **Clone the repository:**
    ```bash
@@ -95,6 +119,9 @@ For PDF support in the web version, the page loads PDF.js from a CDN (requires i
 SpeedReading/
 ├── speed_reader.py   # Python/Tkinter application
 ├── index.html        # Web application (single file)
+├── build_macos.sh    # macOS build script
+├── create_icon.py    # Icon generator
+├── SpeedReader.spec  # PyInstaller configuration
 └── README.md         # This documentation
 ```
 
