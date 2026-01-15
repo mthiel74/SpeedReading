@@ -2,6 +2,12 @@
 
 A speed reading tool implementing **Rapid Serial Visual Presentation (RSVP)** with the **Optimal Recognition Point (ORP)** algorithm.
 
+<p align="center">
+  <img src="demo.gif" alt="Speed Reader Demo" width="600">
+</p>
+
+> **Read faster by keeping your eyes still.** The red letter marks the optimal recognition point - your eye stays fixed while words flow past at up to 1000 WPM.
+
 ## The Science Behind It
 
 ### RSVP (Rapid Serial Visual Presentation)
