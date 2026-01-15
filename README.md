@@ -1,0 +1,136 @@
+# Speed Reader - RSVP Application
+
+A speed reading tool implementing **Rapid Serial Visual Presentation (RSVP)** with the **Optimal Recognition Point (ORP)** algorithm.
+
+## The Science Behind It
+
+### RSVP (Rapid Serial Visual Presentation)
+
+Traditional reading involves eye movements called **saccades** - rapid jumps between fixation points. These movements:
+- Consume time (200-300ms per saccade)
+- Cause regression (re-reading previous words)
+- Limit reading speed to ~250 WPM for most people
+
+RSVP eliminates saccades by presenting words sequentially at a **fixed focal point**, allowing the brain to process text without eye movement overhead.
+
+### ORP (Optimal Recognition Point)
+
+Research shows that the eye naturally focuses on a specific point within each word - the **Optimal Recognition Point**. This is typically:
+- Slightly left of center for most words
+- The point where word recognition is fastest
+
+This application calculates the ORP (pivot letter) based on word length:
+
+| Word Length | Pivot Index | Example |
+|-------------|-------------|---------|
+| 1 character | 0 | **a** |
+| 2-5 characters | 1 | s**p**eed |
+| 6-9 characters | 2 | re**a**ding |
+| 10-13 characters | 3 | pre**s**entation |
+| >13 characters | 4 | comp**r**ehension |
+
+The **pivot letter is displayed in red** and remains fixed at screen center. This anchors the eye, preventing movement while reading.
+
+## Features
+
+- **Adjustable WPM**: 60-1000 words per minute
+- **Smart pausing**: Longer pauses after punctuation and long words
+- **Progress tracking**: Clickable progress bar for seeking
+- **Multiple formats**: Support for `.txt`, `.pdf`, and `.docx` files
+- **Keyboard controls**: Full keyboard navigation
+
+## Installation
+
+### Python Application
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/mthiel74/SpeedReading.git
+   cd SpeedReading
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   pip install pypdf python-docx
+   ```
+
+   Note: `tkinter` comes pre-installed with most Python distributions.
+
+3. **Run the application:**
+   ```bash
+   python speed_reader.py
+   ```
+
+### Web Application
+
+Simply open `index.html` in any modern web browser. No installation required.
+
+For PDF support in the web version, the page loads PDF.js from a CDN (requires internet connection).
+
+## Usage
+
+### Keyboard Shortcuts
+
+| Key | Action |
+|-----|--------|
+| `Space` | Play/Pause |
+| `←` | Previous word |
+| `→` | Next word |
+| `↑` | Increase WPM (+50) |
+| `↓` | Decrease WPM (-50) |
+| `R` | Reset to beginning |
+| `Ctrl+O` | Open file (Python only) |
+
+### Tips for Effective Speed Reading
+
+1. **Start slow**: Begin at 200-300 WPM and gradually increase
+2. **Focus on the red letter**: Trust your peripheral vision for the rest
+3. **Don't subvocalize**: Avoid "speaking" words in your head
+4. **Practice regularly**: Speed reading is a skill that improves with practice
+5. **Use appropriate material**: Start with familiar, simple texts
+
+## File Structure
+
+```
+SpeedReading/
+├── speed_reader.py   # Python/Tkinter application
+├── index.html        # Web application (single file)
+└── README.md         # This documentation
+```
+
+## Technical Details
+
+### Timing Algorithm
+
+Base delay per word: `60 / WPM` seconds
+
+Modifiers:
+- **Punctuation** (`.`, `!`, `?`, `;`): 1.5x delay
+- **Long words** (>10 characters): 1.2x delay
+
+These modifiers stack, so a long word ending with punctuation gets `1.5 × 1.2 = 1.8x` the base delay.
+
+### Design Specifications
+
+- **Background**: #000000 (black)
+- **Text**: #FFFFFF (white)
+- **Pivot letter**: #FF0000 (red)
+- **Font**: Courier New (monospace for consistent character width)
+
+## Browser Compatibility
+
+The web application works in all modern browsers:
+- Chrome 60+
+- Firefox 55+
+- Safari 11+
+- Edge 79+
+
+## License
+
+MIT License - feel free to use, modify, and distribute.
+
+## References
+
+- Forster, K. I. (1970). Visual perception of rapidly presented word sequences of varying complexity. *Perception & Psychophysics*.
+- Rayner, K. (1998). Eye movements in reading and information processing: 20 years of research. *Psychological Bulletin*.
+- Spritz Inc. - Pioneers of modern ORP-based speed reading technology.
