@@ -37,8 +37,8 @@ class SpeedReader:
     BTN_BG = "#E0E0E0"
     BTN_FG = "#1A1A1A"
     BTN_ACTIVE_BG = "#CCCCCC"
-    BTN_DISABLED_BG = "#4A4A4A"
-    BTN_DISABLED_FG = "#888888"
+    # Disabled buttons: still visible but muted to show they're inactive
+    BTN_DISABLED_FG = "#666666"
 
     def __init__(self, root):
         self.root = root
