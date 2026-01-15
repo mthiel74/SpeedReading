@@ -128,9 +128,9 @@
         }
 
         .word-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            position: relative;
+            width: 100%;
+            height: 100px;
             font-family: 'Courier New', monospace;
             font-size: clamp(32px, 8vw, 72px);
             font-weight: bold;
@@ -138,17 +138,30 @@
         }
 
         .word-left {
+            position: absolute;
+            right: 50%;
+            top: 50%;
+            transform: translateY(-50%);
             text-align: right;
             color: #FFFFFF;
         }
 
         .word-pivot {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
             color: #FF0000;
         }
 
         .word-right {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translateY(-50%);
             text-align: left;
             color: #FFFFFF;
+            padding-left: 0.6ch;
         }
 
         /* Progress bar */

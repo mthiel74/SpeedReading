@@ -37,8 +37,8 @@ class SpeedReader:
         self.root = root
         self.root.title("Speed Reader - RSVP")
         self.root.configure(bg=self.BG_COLOR)
-        self.root.geometry("900x500")
-        self.root.minsize(700, 400)
+        self.root.geometry("900x650")
+        self.root.minsize(700, 550)
 
         # State variables
         self.words = []
@@ -248,6 +248,58 @@ class SpeedReader:
         )
         self.word_count_label.pack(side=tk.RIGHT)
 
+        # Text input area
+        text_input_frame = tk.Frame(main_frame, bg=self.BG_COLOR)
+        text_input_frame.pack(fill=tk.X, pady=(15, 0))
+
+        text_label = tk.Label(
+            text_input_frame,
+            text="Or paste text here:",
+            bg=self.BG_COLOR,
+            fg="#666666",
+            font=("Helvetica", 10)
+        )
+        text_label.pack(anchor=tk.W)
+
+        # Text input with scrollbar
+        text_container = tk.Frame(text_input_frame, bg=self.BG_COLOR)
+        text_container.pack(fill=tk.X, pady=(5, 0))
+
+        self.text_input = tk.Text(
+            text_container,
+            height=4,
+            bg="#1a1a1a",
+            fg=self.TEXT_COLOR,
+            insertbackground=self.TEXT_COLOR,
+            font=("Helvetica", 11),
+            wrap=tk.WORD,
+            relief=tk.FLAT,
+            padx=10,
+            pady=10
+        )
+        self.text_input.pack(side=tk.LEFT, fill=tk.X, expand=True)
+
+        scrollbar = tk.Scrollbar(text_container, command=self.text_input.yview)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        self.text_input.config(yscrollcommand=scrollbar.set)
+
+        # Load text button
+        self.load_text_btn = tk.Button(
+            text_input_frame,
+            text="Load Text",
+            command=self._load_text,
+            bg=self.ACCENT_COLOR,
+            fg=self.TEXT_COLOR,
+            activebackground="#555555",
+            activeforeground=self.TEXT_COLOR,
+            font=("Helvetica", 11),
+            padx=15,
+            pady=3,
+            relief=tk.FLAT,
+            cursor="hand2"
+        )
+        self.load_text_btn.pack(anchor=tk.W, pady=(8, 0))
+
     def _bind_keys(self):
         """Bind keyboard shortcuts."""
         self.root.bind("<space>", lambda e: self._toggle_play())
@@ -408,6 +460,32 @@ class SpeedReader:
             self.play_btn.config(state=tk.NORMAL)
             self.reset_btn.config(state=tk.NORMAL)
             self.status_label.config(text=f"Loaded: {filepath.split('/')[-1]}")
+
+        except Exception as e:
+            self.status_label.config(text=f"Error: {str(e)}")
+
+    def _load_text(self):
+        """Load text from the text input widget."""
+        text = self.text_input.get("1.0", tk.END).strip()
+
+        if not text:
+            self.status_label.config(text="No text to load - paste some text first")
+            return
+
+        try:
+            self.words = self._tokenize(text)
+
+            if not self.words:
+                self.status_label.config(text="No words found in text")
+                return
+
+            self.current_index = 0
+            self._display_word(self.words[0])
+            self._update_progress()
+
+            self.play_btn.config(state=tk.NORMAL)
+            self.reset_btn.config(state=tk.NORMAL)
+            self.status_label.config(text=f"Loaded {len(self.words)} words from text input")
 
         except Exception as e:
             self.status_label.config(text=f"Error: {str(e)}")
