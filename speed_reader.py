@@ -33,6 +33,13 @@ class SpeedReader:
     PIVOT_COLOR = "#FF0000"
     ACCENT_COLOR = "#333333"
 
+    # Button colors - lighter background with dark text for readability
+    BTN_BG = "#E0E0E0"
+    BTN_FG = "#1A1A1A"
+    BTN_ACTIVE_BG = "#CCCCCC"
+    BTN_DISABLED_BG = "#4A4A4A"
+    BTN_DISABLED_FG = "#888888"
+
     def __init__(self, root):
         self.root = root
         self.root.title("Speed Reader - RSVP")
@@ -67,14 +74,16 @@ class SpeedReader:
             controls_frame,
             text="Load File",
             command=self._load_file,
-            bg=self.ACCENT_COLOR,
-            fg=self.TEXT_COLOR,
-            activebackground="#555555",
-            activeforeground=self.TEXT_COLOR,
-            font=("Helvetica", 12),
+            bg=self.BTN_BG,
+            fg=self.BTN_FG,
+            activebackground=self.BTN_ACTIVE_BG,
+            activeforeground=self.BTN_FG,
+            disabledforeground=self.BTN_DISABLED_FG,
+            font=("Helvetica", 12, "bold"),
             padx=20,
-            pady=5,
-            relief=tk.FLAT,
+            pady=8,
+            relief=tk.RAISED,
+            borderwidth=1,
             cursor="hand2"
         )
         self.load_btn.pack(side=tk.LEFT)
@@ -84,14 +93,16 @@ class SpeedReader:
             controls_frame,
             text="Play",
             command=self._toggle_play,
-            bg=self.ACCENT_COLOR,
-            fg=self.TEXT_COLOR,
-            activebackground="#555555",
-            activeforeground=self.TEXT_COLOR,
-            font=("Helvetica", 12),
+            bg=self.BTN_BG,
+            fg=self.BTN_FG,
+            activebackground=self.BTN_ACTIVE_BG,
+            activeforeground=self.BTN_FG,
+            disabledforeground=self.BTN_DISABLED_FG,
+            font=("Helvetica", 12, "bold"),
             padx=20,
-            pady=5,
-            relief=tk.FLAT,
+            pady=8,
+            relief=tk.RAISED,
+            borderwidth=1,
             cursor="hand2",
             state=tk.DISABLED
         )
@@ -102,14 +113,16 @@ class SpeedReader:
             controls_frame,
             text="Reset",
             command=self._reset,
-            bg=self.ACCENT_COLOR,
-            fg=self.TEXT_COLOR,
-            activebackground="#555555",
-            activeforeground=self.TEXT_COLOR,
-            font=("Helvetica", 12),
+            bg=self.BTN_BG,
+            fg=self.BTN_FG,
+            activebackground=self.BTN_ACTIVE_BG,
+            activeforeground=self.BTN_FG,
+            disabledforeground=self.BTN_DISABLED_FG,
+            font=("Helvetica", 12, "bold"),
             padx=20,
-            pady=5,
-            relief=tk.FLAT,
+            pady=8,
+            relief=tk.RAISED,
+            borderwidth=1,
             cursor="hand2",
             state=tk.DISABLED
         )
@@ -284,14 +297,16 @@ class SpeedReader:
             text_input_frame,
             text="Load Text",
             command=self._load_text,
-            bg=self.ACCENT_COLOR,
-            fg=self.TEXT_COLOR,
-            activebackground="#555555",
-            activeforeground=self.TEXT_COLOR,
-            font=("Helvetica", 11),
+            bg=self.BTN_BG,
+            fg=self.BTN_FG,
+            activebackground=self.BTN_ACTIVE_BG,
+            activeforeground=self.BTN_FG,
+            disabledforeground=self.BTN_DISABLED_FG,
+            font=("Helvetica", 11, "bold"),
             padx=15,
-            pady=3,
-            relief=tk.FLAT,
+            pady=6,
+            relief=tk.RAISED,
+            borderwidth=1,
             cursor="hand2"
         )
         self.load_text_btn.pack(anchor=tk.W, pady=(8, 0))
