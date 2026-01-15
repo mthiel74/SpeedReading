@@ -5,6 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Speed Reader - RSVP</title>
     <style>
+        :root {
+            --bg: #000000;
+            --text: #FFFFFF;
+            --pivot: #FF0000;
+            --accent: #333333;
+            --btn-bg: #E0E0E0;
+            --btn-fg: #1A1A1A;
+            --btn-active: #CCCCCC;
+            --btn-disabled: #666666;
+            --input-bg: #1a1a1a;
+            --dim: #666666;
+        }
+
+        .light-theme {
+            --bg: #F5F5F5;
+            --text: #1A1A1A;
+            --pivot: #CC0000;
+            --accent: #E0E0E0;
+            --btn-bg: #333333;
+            --btn-fg: #FFFFFF;
+            --btn-active: #555555;
+            --btn-disabled: #999999;
+            --input-bg: #FFFFFF;
+            --dim: #888888;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -13,11 +39,12 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #000000;
-            color: #FFFFFF;
+            background-color: var(--bg);
+            color: var(--text);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            transition: background-color 0.3s, color 0.3s;
         }
 
         .container {
@@ -33,69 +60,114 @@
         /* Controls */
         .controls {
             display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .controls.hidden {
+            display: none;
+        }
+
+        .btn-row {
+            display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 15px;
-            margin-bottom: 20px;
+            gap: 8px;
         }
 
         .btn {
-            background-color: #333333;
-            color: #FFFFFF;
+            background-color: var(--btn-bg);
+            color: var(--btn-fg);
             border: none;
-            padding: 10px 25px;
-            font-size: 14px;
+            padding: 8px 18px;
+            font-size: 13px;
+            font-weight: bold;
             cursor: pointer;
             transition: background-color 0.2s;
             border-radius: 4px;
         }
 
         .btn:hover {
-            background-color: #555555;
+            background-color: var(--btn-active);
         }
 
         .btn:disabled {
-            opacity: 0.5;
+            opacity: 0.6;
             cursor: not-allowed;
         }
 
+        .btn.small {
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: normal;
+        }
+
+        .btn.active {
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .spacer {
+            flex: 1;
+        }
+
+        /* WPM controls */
         .wpm-control {
             display: flex;
             align-items: center;
-            gap: 10px;
-            margin-left: auto;
+            gap: 8px;
         }
 
         .wpm-label {
-            color: #666666;
+            color: var(--dim);
             font-size: 12px;
         }
 
+        .wpm-presets {
+            display: flex;
+            gap: 5px;
+        }
+
         #wpmSlider {
-            width: 200px;
-            accent-color: #FF0000;
+            width: 150px;
+            accent-color: var(--pivot);
         }
 
         #wpmValue {
-            min-width: 80px;
-            text-align: right;
+            min-width: 70px;
+            font-size: 12px;
         }
 
-        /* File input styling */
-        .file-input-wrapper {
-            position: relative;
-            overflow: hidden;
-            display: inline-block;
+        /* Font size control */
+        .font-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .file-input-wrapper input[type=file] {
-            position: absolute;
-            left: 0;
-            top: 0;
-            opacity: 0;
+        #fontSlider {
+            width: 80px;
+            accent-color: var(--pivot);
+        }
+
+        /* Options row */
+        .options-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .options-row label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            color: var(--dim);
             cursor: pointer;
-            width: 100%;
-            height: 100%;
+        }
+
+        .options-row input[type="checkbox"] {
+            accent-color: var(--pivot);
         }
 
         /* Display area */
@@ -106,73 +178,77 @@
             justify-content: center;
             align-items: center;
             position: relative;
-            min-height: 300px;
+            min-height: 250px;
         }
 
         .guide-line {
             position: absolute;
             width: 2px;
-            background-color: #FF0000;
+            background-color: var(--pivot);
             left: 50%;
             transform: translateX(-50%);
         }
 
-        .guide-top {
-            top: 0;
-            height: 30px;
-        }
-
-        .guide-bottom {
-            bottom: 0;
-            height: 30px;
-        }
+        .guide-top { top: 0; height: 25px; }
+        .guide-bottom { bottom: 0; height: 25px; }
 
         .word-container {
             position: relative;
             width: 100%;
             height: 100px;
             font-family: 'Courier New', monospace;
-            font-size: clamp(32px, 8vw, 72px);
+            font-size: 48px;
             font-weight: bold;
             white-space: nowrap;
         }
 
-        .word-left {
+        .word-left, .word-pivot, .word-right {
             position: absolute;
-            right: calc(50% + 0.5ch);
             top: 50%;
             transform: translateY(-50%);
+        }
+
+        .word-left {
+            right: calc(50% + 0.5ch);
             text-align: right;
-            color: #FFFFFF;
+            color: var(--text);
         }
 
         .word-pivot {
-            position: absolute;
             left: 50%;
-            top: 50%;
             transform: translate(-50%, -50%);
-            color: #FF0000;
+            color: var(--pivot);
         }
 
         .word-right {
-            position: absolute;
             left: calc(50% + 0.5ch);
-            top: 50%;
-            transform: translateY(-50%);
             text-align: left;
-            color: #FFFFFF;
+            color: var(--text);
+        }
+
+        /* Statistics */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 12px;
+            color: var(--dim);
+        }
+
+        .stats-bar.hidden {
+            display: none;
         }
 
         /* Progress bar */
         .progress-container {
-            margin-top: 20px;
+            margin-top: 10px;
             width: 100%;
         }
 
         .progress-bar {
             width: 100%;
-            height: 20px;
-            background-color: #333333;
+            height: 16px;
+            background-color: var(--accent);
             cursor: pointer;
             border-radius: 2px;
             overflow: hidden;
@@ -180,103 +256,228 @@
 
         .progress-fill {
             height: 100%;
-            background-color: #FF0000;
+            background-color: var(--pivot);
             width: 0%;
             transition: width 0.1s;
         }
 
-        /* Status bar */
         .status-bar {
             display: flex;
             justify-content: space-between;
-            margin-top: 10px;
-            color: #666666;
-            font-size: 12px;
+            margin-top: 8px;
+            color: var(--dim);
+            font-size: 11px;
+        }
+
+        .status-bar.hidden {
+            display: none;
         }
 
         /* Text input area */
         .text-input-area {
-            margin-top: 20px;
+            margin-top: 15px;
+        }
+
+        .text-input-area.hidden {
+            display: none;
         }
 
         .text-input-area textarea {
             width: 100%;
-            height: 120px;
-            background-color: #1a1a1a;
-            color: #FFFFFF;
-            border: 1px solid #333333;
-            padding: 15px;
+            height: 80px;
+            background-color: var(--input-bg);
+            color: var(--text);
+            border: 1px solid var(--accent);
+            padding: 12px;
             font-family: inherit;
-            font-size: 14px;
+            font-size: 13px;
             resize: vertical;
             border-radius: 4px;
         }
 
-        .text-input-area textarea::placeholder {
-            color: #666666;
-        }
-
         .text-input-area textarea:focus {
             outline: none;
-            border-color: #FF0000;
+            border-color: var(--pivot);
+        }
+
+        /* URL input */
+        .url-input {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .url-input input {
+            flex: 1;
+            padding: 8px 12px;
+            background-color: var(--input-bg);
+            color: var(--text);
+            border: 1px solid var(--accent);
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .url-input input:focus {
+            outline: none;
+            border-color: var(--pivot);
         }
 
         /* Instructions */
         .instructions {
-            margin-top: 20px;
-            padding: 15px;
-            background-color: #1a1a1a;
+            margin-top: 15px;
+            padding: 12px;
+            background-color: var(--accent);
             border-radius: 4px;
-            font-size: 12px;
-            color: #888888;
+            font-size: 11px;
+            color: var(--dim);
+        }
+
+        .instructions.hidden {
+            display: none;
         }
 
         .instructions h3 {
-            color: #FFFFFF;
-            margin-bottom: 10px;
-            font-size: 14px;
+            color: var(--text);
+            margin-bottom: 8px;
+            font-size: 12px;
         }
 
         .instructions kbd {
-            background-color: #333333;
-            padding: 2px 6px;
+            background-color: var(--btn-bg);
+            color: var(--btn-fg);
+            padding: 2px 5px;
             border-radius: 3px;
             font-family: monospace;
+            font-size: 10px;
         }
 
-        /* Drop zone highlight */
+        /* Quiz modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--bg);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 550px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+
+        .modal p {
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+
+        .modal .question-text {
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+
+        .modal .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal .option-btn {
+            padding: 12px 20px;
+            font-size: 14px;
+        }
+
+        .modal .feedback {
+            color: var(--dim);
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        /* Drop zone */
         .drop-zone {
             border: 2px dashed transparent;
             transition: border-color 0.2s;
         }
 
         .drop-zone.drag-over {
-            border-color: #FF0000;
+            border-color: var(--pivot);
         }
     </style>
 </head>
 <body>
     <div class="container">
         <!-- Controls -->
-        <div class="controls">
-            <div class="file-input-wrapper">
-                <button class="btn">Load File</button>
-                <input type="file" id="fileInput" accept=".txt,.pdf,.docx">
+        <div class="controls" id="controls">
+            <div class="btn-row">
+                <div class="file-input-wrapper">
+                    <button class="btn" onclick="document.getElementById('fileInput').click()">Load File</button>
+                    <input type="file" id="fileInput" accept=".txt,.pdf" style="display:none">
+                </div>
+                <button class="btn" id="urlBtn" onclick="toggleUrlInput()">Load URL</button>
+                <button class="btn" id="playBtn" disabled>Play</button>
+                <button class="btn" id="resetBtn" disabled>Reset</button>
+                <button class="btn" id="quizBtn" disabled>Quiz</button>
+                <div class="spacer"></div>
+                <button class="btn small" id="focusBtn">Focus</button>
+                <button class="btn small" id="themeBtn">Light</button>
             </div>
-            <button class="btn" id="playBtn" disabled>Play</button>
-            <button class="btn" id="resetBtn" disabled>Reset</button>
 
-            <div class="wpm-control">
-                <span class="wpm-label">60</span>
-                <input type="range" id="wpmSlider" min="60" max="1000" value="300">
-                <span id="wpmValue">WPM: 300</span>
+            <div class="url-input" id="urlInput" style="display:none">
+                <input type="text" id="urlField" placeholder="Enter URL (e.g., wikipedia.org/wiki/Speed_reading)">
+                <button class="btn" onclick="loadUrl()">Load</button>
+            </div>
+
+            <div class="btn-row">
+                <div class="wpm-control">
+                    <span class="wpm-label">WPM:</span>
+                    <div class="wpm-presets">
+                        <button class="btn small" onclick="setWpm(200)">200</button>
+                        <button class="btn small" onclick="setWpm(300)">300</button>
+                        <button class="btn small" onclick="setWpm(450)">450</button>
+                        <button class="btn small" onclick="setWpm(600)">600</button>
+                    </div>
+                    <input type="range" id="wpmSlider" min="60" max="1000" value="300">
+                    <span id="wpmValue">300 WPM</span>
+                </div>
+                <div class="spacer"></div>
+                <div class="font-control">
+                    <span class="wpm-label">Size:</span>
+                    <input type="range" id="fontSlider" min="24" max="72" value="48">
+                </div>
+            </div>
+
+            <div class="options-row">
+                <label>
+                    <input type="checkbox" id="showStats" checked>
+                    Show Statistics
+                </label>
             </div>
         </div>
 
         <!-- Display area -->
         <div class="display-area drop-zone" id="dropZone">
             <div class="guide-line guide-top"></div>
-            <div class="word-container">
+            <div class="word-container" id="wordContainer">
                 <span class="word-left" id="wordLeft"></span>
                 <span class="word-pivot" id="wordPivot"></span>
                 <span class="word-right" id="wordRight"></span>
@@ -284,61 +485,91 @@
             <div class="guide-line guide-bottom"></div>
         </div>
 
+        <!-- Statistics -->
+        <div class="stats-bar" id="statsBar">
+            <span id="wordsRead">Words read: 0</span>
+            <span id="timeRemaining">Time remaining: --:--</span>
+        </div>
+
         <!-- Progress bar -->
         <div class="progress-container">
             <div class="progress-bar" id="progressBar">
                 <div class="progress-fill" id="progressFill"></div>
             </div>
-            <div class="status-bar">
-                <span id="statusLabel">Load a file or paste text below</span>
+            <div class="status-bar" id="statusBar">
+                <span id="statusLabel">Load a file, URL, or paste text below</span>
                 <span id="wordCount"></span>
             </div>
         </div>
 
         <!-- Text input -->
-        <div class="text-input-area">
-            <textarea id="textInput" placeholder="Or paste/type your text here and click 'Load Text'..."></textarea>
-            <button class="btn" id="loadTextBtn" style="margin-top: 10px;">Load Text</button>
+        <div class="text-input-area" id="textInputArea">
+            <textarea id="textInput" placeholder="Or paste/type your text here..."></textarea>
+            <button class="btn" id="loadTextBtn" style="margin-top: 8px;">Load Text</button>
         </div>
 
         <!-- Instructions -->
-        <div class="instructions">
+        <div class="instructions" id="instructions">
             <h3>Keyboard Shortcuts</h3>
-            <p><kbd>Space</kbd> Play/Pause &nbsp;&nbsp;
-               <kbd>←</kbd> Previous word &nbsp;&nbsp;
-               <kbd>→</kbd> Next word &nbsp;&nbsp;
-               <kbd>↑</kbd> Increase WPM &nbsp;&nbsp;
-               <kbd>↓</kbd> Decrease WPM &nbsp;&nbsp;
-               <kbd>R</kbd> Reset</p>
+            <p>
+                <kbd>Space</kbd> Play/Pause &nbsp;
+                <kbd>←</kbd> Previous &nbsp;
+                <kbd>→</kbd> Next &nbsp;
+                <kbd>↑</kbd> +50 WPM &nbsp;
+                <kbd>↓</kbd> -50 WPM &nbsp;
+                <kbd>F</kbd> Focus mode &nbsp;
+                <kbd>Esc</kbd> Exit focus
+            </p>
         </div>
     </div>
 
-    <!-- PDF.js for PDF support (optional CDN) -->
+    <!-- Quiz Modal -->
+    <div class="modal" id="quizModal">
+        <div class="modal-content">
+            <h2 id="quizTitle">Comprehension Quiz</h2>
+            <p id="quizProgress"></p>
+            <div class="question-text" id="quizQuestion"></div>
+            <div class="options" id="quizOptions"></div>
+            <div class="feedback" id="quizFeedback"></div>
+        </div>
+    </div>
+
+    <!-- PDF.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
     <script>
-        // Set PDF.js worker
         if (typeof pdfjsLib !== 'undefined') {
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
         class SpeedReader {
             constructor() {
-                // State
                 this.words = [];
+                this.originalText = '';
                 this.currentIndex = 0;
                 this.isPlaying = false;
                 this.wpm = 300;
+                this.fontSize = 48;
                 this.playInterval = null;
+                this.startTime = null;
+                this.focusMode = false;
+                this.quizQuestions = [];
 
-                // DOM elements
+                this.initElements();
+                this.bindEvents();
+            }
+
+            initElements() {
                 this.wordLeft = document.getElementById('wordLeft');
                 this.wordPivot = document.getElementById('wordPivot');
                 this.wordRight = document.getElementById('wordRight');
+                this.wordContainer = document.getElementById('wordContainer');
                 this.playBtn = document.getElementById('playBtn');
                 this.resetBtn = document.getElementById('resetBtn');
+                this.quizBtn = document.getElementById('quizBtn');
                 this.wpmSlider = document.getElementById('wpmSlider');
                 this.wpmValue = document.getElementById('wpmValue');
+                this.fontSlider = document.getElementById('fontSlider');
                 this.progressBar = document.getElementById('progressBar');
                 this.progressFill = document.getElementById('progressFill');
                 this.statusLabel = document.getElementById('statusLabel');
@@ -347,56 +578,62 @@
                 this.textInput = document.getElementById('textInput');
                 this.loadTextBtn = document.getElementById('loadTextBtn');
                 this.dropZone = document.getElementById('dropZone');
-
-                this.bindEvents();
+                this.themeBtn = document.getElementById('themeBtn');
+                this.focusBtn = document.getElementById('focusBtn');
+                this.controls = document.getElementById('controls');
+                this.statsBar = document.getElementById('statsBar');
+                this.statusBar = document.getElementById('statusBar');
+                this.textInputArea = document.getElementById('textInputArea');
+                this.instructions = document.getElementById('instructions');
+                this.showStatsCheck = document.getElementById('showStats');
+                this.wordsReadEl = document.getElementById('wordsRead');
+                this.timeRemainingEl = document.getElementById('timeRemaining');
             }
 
             bindEvents() {
-                // File input
                 this.fileInput.addEventListener('change', (e) => this.handleFile(e.target.files[0]));
-
-                // Text input
                 this.loadTextBtn.addEventListener('click', () => this.loadText(this.textInput.value));
-
-                // Play/Pause
                 this.playBtn.addEventListener('click', () => this.togglePlay());
-
-                // Reset
                 this.resetBtn.addEventListener('click', () => this.reset());
+                this.quizBtn.addEventListener('click', () => this.startQuiz());
 
-                // WPM slider
                 this.wpmSlider.addEventListener('input', (e) => {
                     this.wpm = parseInt(e.target.value);
-                    this.wpmValue.textContent = `WPM: ${this.wpm}`;
+                    this.wpmValue.textContent = `${this.wpm} WPM`;
                 });
 
-                // Progress bar seek
+                this.fontSlider.addEventListener('input', (e) => {
+                    this.fontSize = parseInt(e.target.value);
+                    this.wordContainer.style.fontSize = `${this.fontSize}px`;
+                });
+
                 this.progressBar.addEventListener('click', (e) => this.seek(e));
 
-                // Keyboard shortcuts
+                this.themeBtn.addEventListener('click', () => this.toggleTheme());
+                this.focusBtn.addEventListener('click', () => this.toggleFocusMode());
+
+                this.showStatsCheck.addEventListener('change', () => {
+                    this.statsBar.classList.toggle('hidden', !this.showStatsCheck.checked);
+                });
+
                 document.addEventListener('keydown', (e) => this.handleKeyboard(e));
 
-                // Drag and drop
                 this.dropZone.addEventListener('dragover', (e) => {
                     e.preventDefault();
                     this.dropZone.classList.add('drag-over');
                 });
-
                 this.dropZone.addEventListener('dragleave', () => {
                     this.dropZone.classList.remove('drag-over');
                 });
-
                 this.dropZone.addEventListener('drop', (e) => {
                     e.preventDefault();
                     this.dropZone.classList.remove('drag-over');
-                    const file = e.dataTransfer.files[0];
-                    if (file) this.handleFile(file);
+                    if (e.dataTransfer.files[0]) this.handleFile(e.dataTransfer.files[0]);
                 });
             }
 
             handleKeyboard(e) {
-                // Ignore if typing in textarea
-                if (e.target.tagName === 'TEXTAREA') return;
+                if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
 
                 switch(e.code) {
                     case 'Space':
@@ -417,33 +654,45 @@
                         e.preventDefault();
                         this.adjustWpm(-50);
                         break;
-                    case 'KeyR':
-                        this.reset();
+                    case 'KeyF':
+                        this.toggleFocusMode();
+                        break;
+                    case 'Escape':
+                        if (this.focusMode) this.toggleFocusMode();
                         break;
                 }
+            }
+
+            toggleTheme() {
+                document.body.classList.toggle('light-theme');
+                this.themeBtn.textContent = document.body.classList.contains('light-theme') ? 'Dark' : 'Light';
+            }
+
+            toggleFocusMode() {
+                this.focusMode = !this.focusMode;
+                this.controls.classList.toggle('hidden', this.focusMode);
+                this.statsBar.classList.toggle('hidden', this.focusMode || !this.showStatsCheck.checked);
+                this.statusBar.classList.toggle('hidden', this.focusMode);
+                this.textInputArea.classList.toggle('hidden', this.focusMode);
+                this.instructions.classList.toggle('hidden', this.focusMode);
+                this.focusBtn.classList.toggle('active', this.focusMode);
             }
 
             adjustWpm(delta) {
                 this.wpm = Math.max(60, Math.min(1000, this.wpm + delta));
                 this.wpmSlider.value = this.wpm;
-                this.wpmValue.textContent = `WPM: ${this.wpm}`;
+                this.wpmValue.textContent = `${this.wpm} WPM`;
             }
 
             async handleFile(file) {
                 if (!file) return;
-
                 try {
                     let text = '';
-                    const fileName = file.name.toLowerCase();
-
-                    if (fileName.endsWith('.pdf')) {
+                    if (file.name.toLowerCase().endsWith('.pdf')) {
                         text = await this.extractPdfText(file);
-                    } else if (fileName.endsWith('.docx')) {
-                        text = await this.extractDocxText(file);
                     } else {
                         text = await file.text();
                     }
-
                     this.loadText(text, file.name);
                 } catch (error) {
                     this.statusLabel.textContent = `Error: ${error.message}`;
@@ -452,41 +701,56 @@
 
             async extractPdfText(file) {
                 if (typeof pdfjsLib === 'undefined') {
-                    throw new Error('PDF.js not loaded. Please use a text file.');
+                    throw new Error('PDF.js not loaded');
                 }
-
                 const arrayBuffer = await file.arrayBuffer();
                 const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
                 let text = '';
-
                 for (let i = 1; i <= pdf.numPages; i++) {
                     const page = await pdf.getPage(i);
                     const content = await page.getTextContent();
                     text += content.items.map(item => item.str).join(' ') + ' ';
                 }
-
                 return text;
             }
 
-            async extractDocxText(file) {
-                // Basic DOCX extraction (DOCX is a ZIP containing XML)
-                // For full support, would need a library like mammoth.js
-                // This is a simplified version that extracts text from document.xml
+            async loadUrl() {
+                const urlField = document.getElementById('urlField');
+                let url = urlField.value.trim();
+                if (!url) return;
 
-                const arrayBuffer = await file.arrayBuffer();
-                const zip = await this.unzipDocx(arrayBuffer);
-
-                if (!zip) {
-                    throw new Error('DOCX support requires a modern browser. Please use a text file.');
+                if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                    url = 'https://' + url;
                 }
 
-                return zip;
-            }
+                this.statusLabel.textContent = 'Loading URL...';
 
-            async unzipDocx(arrayBuffer) {
-                // Use JSZip if available, otherwise try basic extraction
-                // For simplicity, we'll suggest using .txt files for DOCX
-                throw new Error('DOCX files are not fully supported in the web version. Please convert to .txt or .pdf');
+                try {
+                    // Use a CORS proxy for client-side fetching
+                    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+                    const response = await fetch(proxyUrl);
+                    const html = await response.text();
+
+                    // Extract text from HTML
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+
+                    // Remove script and style elements
+                    doc.querySelectorAll('script, style, nav, header, footer, aside').forEach(el => el.remove());
+
+                    // Get text content
+                    let text = doc.body.textContent || '';
+                    text = text.replace(/\s+/g, ' ').trim();
+
+                    if (text.length < 50) {
+                        throw new Error('Could not extract meaningful text');
+                    }
+
+                    this.loadText(text, url.substring(0, 40) + '...');
+                    document.getElementById('urlInput').style.display = 'none';
+                } catch (error) {
+                    this.statusLabel.textContent = `Error: ${error.message}`;
+                }
             }
 
             loadText(text, filename = 'Text input') {
@@ -495,7 +759,7 @@
                     return;
                 }
 
-                // Tokenize
+                this.originalText = text;
                 this.words = text.split(/\s+/).filter(w => w.trim());
 
                 if (this.words.length === 0) {
@@ -504,24 +768,21 @@
                 }
 
                 this.currentIndex = 0;
+                this.startTime = null;
                 this.displayWord(this.words[0]);
                 this.updateProgress();
 
                 this.playBtn.disabled = false;
                 this.resetBtn.disabled = false;
+                this.quizBtn.disabled = false;
                 this.statusLabel.textContent = `Loaded: ${filename}`;
+
+                this.generateQuizQuestions();
             }
 
-            /**
-             * Calculate the Optimal Recognition Point (ORP) index
-             * @param {string} word - The word to analyze
-             * @returns {number} - The pivot index
-             */
             getPivotIndex(word) {
-                // Remove punctuation for length calculation
                 const cleanWord = word.replace(/[^\w]/g, '');
                 const length = cleanWord.length;
-
                 if (length <= 1) return 0;
                 if (length <= 5) return 1;
                 if (length <= 9) return 2;
@@ -529,25 +790,11 @@
                 return 4;
             }
 
-            /**
-             * Calculate delay multiplier based on word characteristics
-             * @param {string} word - The word to analyze
-             * @returns {number} - Delay multiplier
-             */
             getDelayMultiplier(word) {
                 let multiplier = 1.0;
-
-                // Sentence-ending punctuation
-                if (word && /[.!?;]$/.test(word)) {
-                    multiplier *= 1.5;
-                }
-
-                // Long words
+                if (word && /[.!?;]$/.test(word)) multiplier *= 1.5;
                 const cleanWord = word.replace(/[^\w]/g, '');
-                if (cleanWord.length > 10) {
-                    multiplier *= 1.2;
-                }
-
+                if (cleanWord.length > 10) multiplier *= 1.2;
                 return multiplier;
             }
 
@@ -560,7 +807,6 @@
                 }
 
                 const pivotIdx = Math.min(this.getPivotIndex(word), word.length - 1);
-
                 this.wordLeft.textContent = word.slice(0, pivotIdx);
                 this.wordPivot.textContent = word[pivotIdx];
                 this.wordRight.textContent = word.slice(pivotIdx + 1);
@@ -572,11 +818,19 @@
                 const progress = (this.currentIndex / this.words.length) * 100;
                 this.progressFill.style.width = `${progress}%`;
                 this.wordCount.textContent = `${this.currentIndex + 1} / ${this.words.length}`;
+
+                // Update statistics
+                this.wordsReadEl.textContent = `Words read: ${this.currentIndex}`;
+
+                const wordsRemaining = this.words.length - this.currentIndex;
+                const timeRemaining = (wordsRemaining / this.wpm) * 60;
+                const mins = Math.floor(timeRemaining / 60);
+                const secs = Math.floor(timeRemaining % 60);
+                this.timeRemainingEl.textContent = `Time remaining: ${mins}:${secs.toString().padStart(2, '0')}`;
             }
 
             togglePlay() {
                 if (this.words.length === 0) return;
-
                 if (this.isPlaying) {
                     this.pause();
                 } else {
@@ -589,18 +843,17 @@
                     this.currentIndex = 0;
                 }
 
+                if (!this.startTime) this.startTime = Date.now();
+
                 this.isPlaying = true;
                 this.playBtn.textContent = 'Pause';
                 this.statusLabel.textContent = 'Playing...';
-
                 this.scheduleNextWord();
             }
 
             scheduleNextWord() {
                 if (!this.isPlaying || this.currentIndex >= this.words.length) {
-                    if (this.currentIndex >= this.words.length) {
-                        this.onComplete();
-                    }
+                    if (this.currentIndex >= this.words.length) this.onComplete();
                     return;
                 }
 
@@ -608,13 +861,10 @@
                 this.displayWord(word);
                 this.updateProgress();
 
-                // Calculate delay
-                const baseDelay = (60 / this.wpm) * 1000; // Convert to ms
-                const multiplier = this.getDelayMultiplier(word);
-                const delay = baseDelay * multiplier;
+                const baseDelay = (60 / this.wpm) * 1000;
+                const delay = baseDelay * this.getDelayMultiplier(word);
 
                 this.currentIndex++;
-
                 this.playInterval = setTimeout(() => this.scheduleNextWord(), delay);
             }
 
@@ -629,15 +879,13 @@
                 this.isPlaying = false;
                 clearTimeout(this.playInterval);
                 this.playBtn.textContent = 'Play';
-                this.statusLabel.textContent = 'Complete! Press Play to restart.';
+                this.statusLabel.textContent = 'Complete! Try the Quiz to test comprehension.';
             }
 
             reset() {
-                if (this.isPlaying) {
-                    this.pause();
-                }
-
+                if (this.isPlaying) this.pause();
                 this.currentIndex = 0;
+                this.startTime = null;
                 if (this.words.length > 0) {
                     this.displayWord(this.words[0]);
                     this.updateProgress();
@@ -647,11 +895,7 @@
 
             step(delta) {
                 if (this.words.length === 0) return;
-
-                if (this.isPlaying) {
-                    this.pause();
-                }
-
+                if (this.isPlaying) this.pause();
                 this.currentIndex = Math.max(0, Math.min(this.words.length - 1, this.currentIndex + delta));
                 this.displayWord(this.words[this.currentIndex]);
                 this.updateProgress();
@@ -659,24 +903,138 @@
 
             seek(e) {
                 if (this.words.length === 0) return;
-
-                if (this.isPlaying) {
-                    this.pause();
-                }
-
+                if (this.isPlaying) this.pause();
                 const rect = this.progressBar.getBoundingClientRect();
                 const progress = (e.clientX - rect.left) / rect.width;
-                this.currentIndex = Math.floor(progress * this.words.length);
-                this.currentIndex = Math.max(0, Math.min(this.words.length - 1, this.currentIndex));
-
+                this.currentIndex = Math.max(0, Math.min(this.words.length - 1, Math.floor(progress * this.words.length)));
                 this.displayWord(this.words[this.currentIndex]);
                 this.updateProgress();
             }
+
+            generateQuizQuestions() {
+                this.quizQuestions = [];
+                const sentences = this.originalText.split(/[.!?]+/).filter(s => s.trim().length > 20);
+
+                if (sentences.length < 3) return;
+
+                const shuffled = [...sentences].sort(() => Math.random() - 0.5);
+
+                for (const sentence of shuffled.slice(0, 5)) {
+                    const words = sentence.trim().split(/\s+/);
+                    if (words.length < 5) continue;
+
+                    const contentWords = words
+                        .map((w, i) => ({ word: w, index: i }))
+                        .filter(({ word }) => word.length > 4 && /^[a-zA-Z]+$/.test(word));
+
+                    if (contentWords.length === 0) continue;
+
+                    const { word: answer, index } = contentWords[Math.floor(Math.random() * contentWords.length)];
+                    const blanked = [...words];
+                    blanked[index] = '_____';
+
+                    const otherWords = this.words.filter(w => /^[a-zA-Z]+$/.test(w) && w.length > 3 && w.toLowerCase() !== answer.toLowerCase());
+                    const wrong = otherWords.sort(() => Math.random() - 0.5).slice(0, 3);
+
+                    this.quizQuestions.push({
+                        question: blanked.join(' '),
+                        answer: answer,
+                        options: [...wrong, answer].sort(() => Math.random() - 0.5)
+                    });
+                }
+            }
+
+            startQuiz() {
+                if (this.quizQuestions.length === 0) {
+                    alert('Not enough content to generate questions.');
+                    return;
+                }
+
+                this.pause();
+
+                const modal = document.getElementById('quizModal');
+                const title = document.getElementById('quizTitle');
+                const progress = document.getElementById('quizProgress');
+                const question = document.getElementById('quizQuestion');
+                const options = document.getElementById('quizOptions');
+                const feedback = document.getElementById('quizFeedback');
+
+                let currentQ = 0;
+                let score = 0;
+                const questions = this.quizQuestions.slice(0, 5);
+
+                const showQuestion = () => {
+                    if (currentQ >= questions.length) {
+                        // Show results
+                        title.textContent = 'Quiz Complete!';
+                        progress.textContent = `Score: ${score} / ${questions.length}`;
+                        question.textContent = '';
+                        options.innerHTML = '';
+
+                        const pct = (score / questions.length) * 100;
+                        let fb = '';
+                        if (pct >= 80) fb = 'Excellent comprehension!';
+                        else if (pct >= 60) fb = 'Good understanding. Try slowing down a bit.';
+                        else fb = 'Consider reducing speed for better retention.';
+
+                        feedback.textContent = fb;
+
+                        const closeBtn = document.createElement('button');
+                        closeBtn.className = 'btn';
+                        closeBtn.textContent = 'Close';
+                        closeBtn.onclick = () => modal.classList.remove('active');
+                        options.appendChild(closeBtn);
+                        return;
+                    }
+
+                    const q = questions[currentQ];
+                    title.textContent = 'Comprehension Quiz';
+                    progress.textContent = `Question ${currentQ + 1} of ${questions.length}`;
+                    question.textContent = q.question;
+                    feedback.textContent = '';
+                    options.innerHTML = '';
+
+                    q.options.forEach(opt => {
+                        const btn = document.createElement('button');
+                        btn.className = 'btn option-btn';
+                        btn.textContent = opt;
+                        btn.onclick = () => {
+                            if (opt.toLowerCase() === q.answer.toLowerCase()) score++;
+                            currentQ++;
+                            showQuestion();
+                        };
+                        options.appendChild(btn);
+                    });
+                };
+
+                modal.classList.add('active');
+                showQuestion();
+            }
         }
 
-        // Initialize
+        // Global functions
+        let reader;
+
+        function setWpm(wpm) {
+            reader.wpm = wpm;
+            reader.wpmSlider.value = wpm;
+            reader.wpmValue.textContent = `${wpm} WPM`;
+        }
+
+        function toggleUrlInput() {
+            const urlInput = document.getElementById('urlInput');
+            urlInput.style.display = urlInput.style.display === 'none' ? 'flex' : 'none';
+            if (urlInput.style.display === 'flex') {
+                document.getElementById('urlField').focus();
+            }
+        }
+
+        function loadUrl() {
+            reader.loadUrl();
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
-            new SpeedReader();
+            reader = new SpeedReader();
         });
     </script>
 </body>
