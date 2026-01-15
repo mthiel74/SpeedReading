@@ -139,7 +139,7 @@
 
         .word-left {
             position: absolute;
-            right: 50%;
+            right: calc(50% + 0.5ch);
             top: 50%;
             transform: translateY(-50%);
             text-align: right;
@@ -156,12 +156,11 @@
 
         .word-right {
             position: absolute;
-            left: 50%;
+            left: calc(50% + 0.5ch);
             top: 50%;
             transform: translateY(-50%);
             text-align: left;
             color: #FFFFFF;
-            padding-left: 0.6ch;
         }
 
         /* Progress bar */

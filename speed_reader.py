@@ -167,43 +167,39 @@ class SpeedReader:
         )
         self.canvas.pack(fill=tk.BOTH, expand=True)
 
-        # Draw center guide line
-        self.canvas.bind("<Configure>", self._draw_guide)
+        # Font for word display
+        self.word_font = ("Courier New", 48, "bold")
 
-        # Word display frame (for precise positioning)
-        self.word_frame = tk.Frame(self.canvas, bg=self.BG_COLOR)
-        self.word_window = self.canvas.create_window(0, 0, window=self.word_frame, anchor=tk.CENTER)
-
-        # Word labels (left part, pivot, right part)
-        self.left_label = tk.Label(
-            self.word_frame,
+        # Create canvas text items for precise positioning
+        # Left part: anchor=E (east) so text extends left from anchor point
+        self.left_text = self.canvas.create_text(
+            0, 0,
             text="",
-            bg=self.BG_COLOR,
-            fg=self.TEXT_COLOR,
-            font=("Courier New", 48, "bold"),
+            fill=self.TEXT_COLOR,
+            font=self.word_font,
             anchor=tk.E
         )
-        self.left_label.pack(side=tk.LEFT)
 
-        self.pivot_label = tk.Label(
-            self.word_frame,
+        # Pivot letter: anchor=CENTER so it's exactly centered on anchor point
+        self.pivot_text = self.canvas.create_text(
+            0, 0,
             text="",
-            bg=self.BG_COLOR,
-            fg=self.PIVOT_COLOR,
-            font=("Courier New", 48, "bold"),
+            fill=self.PIVOT_COLOR,
+            font=self.word_font,
             anchor=tk.CENTER
         )
-        self.pivot_label.pack(side=tk.LEFT)
 
-        self.right_label = tk.Label(
-            self.word_frame,
+        # Right part: anchor=W (west) so text extends right from anchor point
+        self.right_text = self.canvas.create_text(
+            0, 0,
             text="",
-            bg=self.BG_COLOR,
-            fg=self.TEXT_COLOR,
-            font=("Courier New", 48, "bold"),
+            fill=self.TEXT_COLOR,
+            font=self.word_font,
             anchor=tk.W
         )
-        self.right_label.pack(side=tk.LEFT)
+
+        # Draw center guide line and position text
+        self.canvas.bind("<Configure>", self._draw_guide)
 
         # Progress bar frame
         progress_frame = tk.Frame(main_frame, bg=self.BG_COLOR)
@@ -311,11 +307,12 @@ class SpeedReader:
         self.root.bind("<r>", lambda e: self._reset())
 
     def _draw_guide(self, event=None):
-        """Draw the center guide line."""
+        """Draw the center guide line and position text items."""
         self.canvas.delete("guide")
         width = self.canvas.winfo_width()
         height = self.canvas.winfo_height()
         center_x = width // 2
+        center_y = height // 2
 
         # Top tick
         self.canvas.create_line(
@@ -328,8 +325,22 @@ class SpeedReader:
             fill=self.PIVOT_COLOR, width=2, tags="guide"
         )
 
-        # Update word position
-        self.canvas.coords(self.word_window, center_x, height // 2)
+        # Calculate character width for monospace font
+        # Create temporary text to measure character width
+        temp = self.canvas.create_text(0, 0, text="M", font=self.word_font)
+        bbox = self.canvas.bbox(temp)
+        self.canvas.delete(temp)
+        char_width = bbox[2] - bbox[0] if bbox else 30
+
+        # Position text items:
+        # - Left part ends just before the pivot (at center - half char width)
+        # - Pivot is exactly centered
+        # - Right part starts just after the pivot (at center + half char width)
+        half_char = char_width // 2
+
+        self.canvas.coords(self.left_text, center_x - half_char, center_y)
+        self.canvas.coords(self.pivot_text, center_x, center_y)
+        self.canvas.coords(self.right_text, center_x + half_char, center_y)
 
     @staticmethod
     def get_pivot_index(word: str) -> int:
@@ -384,9 +395,9 @@ class SpeedReader:
     def _display_word(self, word: str):
         """Display a word with the pivot letter highlighted."""
         if not word:
-            self.left_label.config(text="")
-            self.pivot_label.config(text="")
-            self.right_label.config(text="")
+            self.canvas.itemconfig(self.left_text, text="")
+            self.canvas.itemconfig(self.pivot_text, text="")
+            self.canvas.itemconfig(self.right_text, text="")
             return
 
         pivot_idx = self.get_pivot_index(word)
@@ -398,9 +409,9 @@ class SpeedReader:
         pivot_char = word[pivot_idx]
         right_part = word[pivot_idx + 1:]
 
-        self.left_label.config(text=left_part)
-        self.pivot_label.config(text=pivot_char)
-        self.right_label.config(text=right_part)
+        self.canvas.itemconfig(self.left_text, text=left_part)
+        self.canvas.itemconfig(self.pivot_text, text=pivot_char)
+        self.canvas.itemconfig(self.right_text, text=right_part)
 
     def _update_progress(self):
         """Update the progress bar."""
