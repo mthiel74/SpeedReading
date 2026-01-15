@@ -41,6 +41,7 @@ The **pivot letter is displayed in red** and remains fixed at screen center. Thi
 
 - **Adjustable WPM**: 60-1000 words per minute
 - **Smart pausing**: Longer pauses after punctuation and long words
+- **Sentence pause control**: Toggle between Normal (1.5x) and Long (2.0x) pauses at sentence ends
 - **Progress tracking**: Clickable progress bar for seeking
 - **Multiple formats**: Support for `.txt`, `.pdf`, and `.docx` files
 - **Keyboard controls**: Full keyboard navigation
@@ -138,10 +139,10 @@ SpeedReading/
 Base delay per word: `60 / WPM` seconds
 
 Modifiers:
-- **Punctuation** (`.`, `!`, `?`, `;`): 2.0x delay
+- **Punctuation** (`.`, `!`, `?`, `;`): 1.5x delay (Normal) or 2.0x delay (Long) - configurable
 - **Long words** (>10 characters): 1.2x delay
 
-These modifiers stack, so a long word ending with punctuation gets `2.0 × 1.2 = 2.4x` the base delay.
+These modifiers stack. For example, a long word ending with punctuation gets `1.5 × 1.2 = 1.8x` (Normal) or `2.0 × 1.2 = 2.4x` (Long) the base delay.
 
 ### Design Specifications
 

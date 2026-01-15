@@ -109,6 +109,7 @@ class SpeedReader:
         self.font_size = tk.IntVar(value=48)
         self.show_stats = tk.BooleanVar(value=True)
         self.focus_mode = tk.BooleanVar(value=False)
+        self.sentence_pause = tk.DoubleVar(value=1.5)  # 1.5x normal, 2.0x long
         self.current_theme = 'dark'
         self.play_thread = None
         self.stop_event = threading.Event()
@@ -255,6 +256,27 @@ class SpeedReader:
         )
         self.stats_check.pack(side=tk.LEFT)
 
+        # Sentence pause toggle
+        pause_label = tk.Label(
+            self.options_frame, text="Sentence Pause:", font=("Helvetica", 10),
+            bg=self.colors['bg'], fg=self.colors['dim']
+        )
+        pause_label.pack(side=tk.LEFT, padx=(20, 5))
+
+        self.pause_normal_btn = tk.Button(
+            self.options_frame, text="Normal", command=lambda: self._set_pause(1.5),
+            font=("Helvetica", 9), padx=8, pady=2,
+            relief=tk.SUNKEN, borderwidth=1, cursor="hand2"
+        )
+        self.pause_normal_btn.pack(side=tk.LEFT, padx=(0, 3))
+
+        self.pause_long_btn = tk.Button(
+            self.options_frame, text="Long", command=lambda: self._set_pause(2.0),
+            font=("Helvetica", 9), padx=8, pady=2,
+            relief=tk.RAISED, borderwidth=1, cursor="hand2"
+        )
+        self.pause_long_btn.pack(side=tk.LEFT)
+
         # Word display area
         self.display_frame = tk.Frame(self.main_frame, bg=self.colors['bg'])
         self.display_frame.pack(fill=tk.BOTH, expand=True)
@@ -396,6 +418,10 @@ class SpeedReader:
                                 activebackground=c['btn_active'])
         self.focus_btn.configure(bg=c['btn_bg'], fg=c['btn_fg'],
                                 activebackground=c['btn_active'])
+        self.pause_normal_btn.configure(bg=c['btn_bg'], fg=c['btn_fg'],
+                                       activebackground=c['btn_active'])
+        self.pause_long_btn.configure(bg=c['btn_bg'], fg=c['btn_fg'],
+                                     activebackground=c['btn_active'])
 
         # Update labels
         self.wpm_label.configure(bg=c['bg'], fg=c['text'])
@@ -534,16 +560,26 @@ class SpeedReader:
         else:
             return 4
 
-    @staticmethod
-    def get_delay_multiplier(word: str) -> float:
+    def get_delay_multiplier(self, word: str) -> float:
         """Calculate delay multiplier based on word characteristics."""
         multiplier = 1.0
         if word and word[-1] in '.!?;':
-            multiplier *= 2.0
+            multiplier *= self.sentence_pause.get()
         clean_word = re.sub(r'[^\w]', '', word)
         if len(clean_word) > 10:
             multiplier *= 1.2
         return multiplier
+
+    def _set_pause(self, value: float):
+        """Set sentence pause multiplier."""
+        self.sentence_pause.set(value)
+        # Update button appearances
+        if value == 1.5:
+            self.pause_normal_btn.config(relief=tk.SUNKEN)
+            self.pause_long_btn.config(relief=tk.RAISED)
+        else:
+            self.pause_normal_btn.config(relief=tk.RAISED)
+            self.pause_long_btn.config(relief=tk.SUNKEN)
 
     def _display_word(self, word: str):
         """Display a word with the pivot letter highlighted."""

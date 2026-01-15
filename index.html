@@ -471,6 +471,9 @@
                     <input type="checkbox" id="showStats" checked>
                     Show Statistics
                 </label>
+                <span class="wpm-label" style="margin-left: 15px;">Sentence Pause:</span>
+                <button class="btn small active" id="pauseNormalBtn">Normal</button>
+                <button class="btn small" id="pauseLongBtn">Long</button>
             </div>
         </div>
 
@@ -554,6 +557,7 @@
                 this.startTime = null;
                 this.focusMode = false;
                 this.quizQuestions = [];
+                this.sentencePause = 1.5;  // 1.5x normal, 2.0x long
 
                 this.initElements();
                 this.bindEvents();
@@ -588,6 +592,8 @@
                 this.showStatsCheck = document.getElementById('showStats');
                 this.wordsReadEl = document.getElementById('wordsRead');
                 this.timeRemainingEl = document.getElementById('timeRemaining');
+                this.pauseNormalBtn = document.getElementById('pauseNormalBtn');
+                this.pauseLongBtn = document.getElementById('pauseLongBtn');
             }
 
             bindEvents() {
@@ -615,6 +621,9 @@
                 this.showStatsCheck.addEventListener('change', () => {
                     this.statsBar.classList.toggle('hidden', !this.showStatsCheck.checked);
                 });
+
+                this.pauseNormalBtn.addEventListener('click', () => this.setSentencePause(1.5));
+                this.pauseLongBtn.addEventListener('click', () => this.setSentencePause(2.0));
 
                 document.addEventListener('keydown', (e) => this.handleKeyboard(e));
 
@@ -682,6 +691,12 @@
                 this.wpm = Math.max(60, Math.min(1000, this.wpm + delta));
                 this.wpmSlider.value = this.wpm;
                 this.wpmValue.textContent = `${this.wpm} WPM`;
+            }
+
+            setSentencePause(value) {
+                this.sentencePause = value;
+                this.pauseNormalBtn.classList.toggle('active', value === 1.5);
+                this.pauseLongBtn.classList.toggle('active', value === 2.0);
             }
 
             async handleFile(file) {
@@ -792,7 +807,7 @@
 
             getDelayMultiplier(word) {
                 let multiplier = 1.0;
-                if (word && /[.!?;]$/.test(word)) multiplier *= 2.0;
+                if (word && /[.!?;]$/.test(word)) multiplier *= this.sentencePause;
                 const cleanWord = word.replace(/[^\w]/g, '');
                 if (cleanWord.length > 10) multiplier *= 1.2;
                 return multiplier;
