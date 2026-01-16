@@ -98,6 +98,31 @@ Simply open `index.html` in any modern web browser. No installation required.
 
 For PDF support in the web version, the page loads PDF.js from a CDN (requires internet connection).
 
+### Gutenberg Speed Reader
+
+Open `gutenberg.html` in any modern web browser to access 70,000+ free books from Project Gutenberg.
+
+**Features:**
+- Search and browse the Project Gutenberg catalog
+- Filter by category: Fiction, Science, History, Philosophy
+- Personal library with automatic progress tracking
+- Resume reading where you left off
+- Smart text processing (skips Gutenberg headers, jumps to Chapter 1)
+- Text browser - view full text and click to jump anywhere
+- Search within books
+- Bookmarks - save your favorite passages
+- Skip forward/backward 100 words
+
+**Additional Keyboard Shortcuts (Gutenberg version):**
+
+| Key | Action |
+|-----|--------|
+| `B` | Browse full text |
+| `M` | Add bookmark |
+| `F` | Toggle focus mode |
+| `Page Up` | Skip back 100 words |
+| `Page Down` | Skip forward 100 words |
+
 ## Usage
 
 ### Keyboard Shortcuts
@@ -126,6 +151,7 @@ For PDF support in the web version, the page loads PDF.js from a CDN (requires i
 SpeedReading/
 ├── speed_reader.py   # Python/Tkinter application
 ├── index.html        # Web application (single file)
+├── gutenberg.html    # Gutenberg book reader (single file)
 ├── build_macos.sh    # macOS build script
 ├── create_icon.py    # Icon generator
 ├── SpeedReader.spec  # PyInstaller configuration
@@ -158,6 +184,34 @@ The web application works in all modern browsers:
 - Firefox 55+
 - Safari 11+
 - Edge 79+
+
+## Project Gutenberg - Terms of Use & Attribution
+
+The Gutenberg Speed Reader (`gutenberg.html`) accesses books from [Project Gutenberg](https://www.gutenberg.org/), a volunteer effort to digitize and archive cultural works.
+
+### Content License
+
+- **Public Domain**: Most Project Gutenberg eBooks are in the **public domain in the United States**. This means you can freely read, copy, and redistribute them.
+- **International Users**: Copyright status varies by country. Users outside the US should verify that works are public domain in their jurisdiction before downloading.
+- **Copyrighted Works**: Some books in the collection remain under copyright and are clearly marked in their headers. These require permission from the copyright holder.
+
+### API Usage
+
+This application uses the [Gutendex API](https://gutendex.com/) (a third-party JSON API for Project Gutenberg metadata) rather than directly accessing gutenberg.org. This complies with Project Gutenberg's request that applications avoid heavy direct traffic to their servers.
+
+### Trademark Notice
+
+"Project Gutenberg" is a registered trademark. This application is an independent project and is not affiliated with or endorsed by Project Gutenberg. The trademark is used here solely to accurately describe the source of the book content.
+
+### Attribution
+
+- Book content provided by [Project Gutenberg](https://www.gutenberg.org/)
+- Book metadata API by [Gutendex](https://gutendex.com/)
+- CORS proxies used for book text retrieval: corsproxy.io, allorigins.win
+
+For more information, see:
+- [Project Gutenberg Terms of Use](https://www.gutenberg.org/policy/terms_of_use.html)
+- [Project Gutenberg Permissions](https://www.gutenberg.org/policy/permission.html)
 
 ## License
 
