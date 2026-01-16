@@ -102,6 +102,16 @@ For PDF support in the web version, the page loads PDF.js from a CDN (requires i
 
 Open `gutenberg.html` in any modern web browser to access 70,000+ free books from Project Gutenberg.
 
+<p align="center">
+  <a href="demo_gutenberg.mp4">
+    <img src="https://img.shields.io/badge/▶_Watch_Demo-Gutenberg_Reader-red?style=for-the-badge" alt="Watch Demo">
+  </a>
+</p>
+
+https://github.com/mthiel74/SpeedReading/assets/demo_gutenberg.mp4
+
+> **70,000+ free books at your fingertips.** Browse Project Gutenberg's catalog, track your reading progress, and speed read classics like "Pride and Prejudice" or "Moby Dick" at 300+ WPM.
+
 **Features:**
 - Search and browse the Project Gutenberg catalog
 - Filter by category: Fiction, Science, History, Philosophy
