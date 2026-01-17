@@ -698,6 +698,86 @@
             justify-content: center;
         }
 
+        /* About Modal */
+        .about-content {
+            max-width: 550px;
+        }
+
+        .about-body {
+            line-height: 1.7;
+        }
+
+        .about-section {
+            margin-bottom: 20px;
+        }
+
+        .about-section h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--dim);
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--accent);
+            padding-bottom: 5px;
+        }
+
+        .about-section p {
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .about-section a {
+            color: var(--pivot);
+            text-decoration: none;
+        }
+
+        .about-section a:hover {
+            text-decoration: underline;
+        }
+
+        .about-list {
+            list-style: none;
+            font-size: 14px;
+        }
+
+        .about-list li {
+            margin-bottom: 8px;
+        }
+
+        .about-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding-top: 10px;
+        }
+
+        .about-links .btn {
+            text-decoration: none;
+        }
+
+        /* Book source link in modal */
+        .book-source {
+            margin-top: 12px;
+            font-size: 12px;
+        }
+
+        .book-source a {
+            color: var(--pivot);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .book-source a:hover {
+            text-decoration: underline;
+        }
+
+        .book-source a::before {
+            content: '\u{1F4DA}';
+            font-size: 14px;
+        }
+
         /* Library sort/filter */
         .library-header {
             display: flex;
@@ -784,6 +864,7 @@
             <button class="tab" data-tab="library">My Library</button>
         </div>
         <div class="header-actions">
+            <button class="btn small" id="aboutBtn" title="About & Credits">ⓘ</button>
             <button class="btn small" id="themeBtn">Light</button>
         </div>
     </div>
@@ -917,6 +998,7 @@
                     <p class="author" id="modalAuthor">Author</p>
                     <p class="subjects" id="modalSubjects">Subjects</p>
                     <p class="downloads" id="modalDownloads">Downloads</p>
+                    <p class="book-source"><a href="https://www.gutenberg.org" target="_blank" rel="noopener">From Project Gutenberg</a></p>
                 </div>
             </div>
             <div class="modal-actions" id="modalActions">
@@ -934,6 +1016,43 @@
             <div class="actions">
                 <button class="btn primary" id="resumeYes">Continue</button>
                 <button class="btn" id="resumeNo">Start Over</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- About / Acknowledgement Modal -->
+    <div class="modal" id="aboutModal">
+        <div class="modal-content about-content">
+            <div class="modal-header">
+                <h2>About Gutenberg Speed Reader</h2>
+                <button class="modal-close" id="aboutClose">&times;</button>
+            </div>
+            <div class="about-body">
+                <div class="about-section">
+                    <h3>Acknowledgement</h3>
+                    <p>
+                        This application proudly uses content from <a href="https://www.gutenberg.org" target="_blank" rel="noopener"><strong>Project Gutenberg</strong></a>,
+                        a volunteer effort to digitize and archive cultural works. Since 1971, Project Gutenberg has been a pioneer in the free distribution of electronic books,
+                        making literature accessible to everyone around the world.
+                    </p>
+                    <p>
+                        We are deeply grateful to the thousands of volunteers who have contributed to Project Gutenberg's mission
+                        of encouraging the creation and distribution of eBooks. Their dedication has created an invaluable resource
+                        for readers, researchers, and literature enthusiasts everywhere.
+                    </p>
+                </div>
+                <div class="about-section">
+                    <h3>Data Sources</h3>
+                    <ul class="about-list">
+                        <li><strong>Book Content:</strong> <a href="https://www.gutenberg.org" target="_blank" rel="noopener">Project Gutenberg</a> - Free eBooks</li>
+                        <li><strong>Metadata API:</strong> <a href="https://gutendex.com" target="_blank" rel="noopener">Gutendex</a> - Project Gutenberg API</li>
+                    </ul>
+                </div>
+                <div class="about-section about-links">
+                    <a href="https://www.gutenberg.org/policy/license.html" target="_blank" rel="noopener" class="btn small">Gutenberg License</a>
+                    <a href="https://www.gutenberg.org/policy/terms_of_use.html" target="_blank" rel="noopener" class="btn small">Terms of Use</a>
+                    <a href="https://www.gutenberg.org/donate/" target="_blank" rel="noopener" class="btn small primary">Donate to Gutenberg</a>
+                </div>
             </div>
         </div>
     </div>
@@ -1985,6 +2104,13 @@
                 // Theme toggle
                 this.themeBtn.addEventListener('click', () => this.toggleTheme());
 
+                // About modal
+                document.getElementById('aboutBtn').addEventListener('click', () => this.openAboutModal());
+                document.getElementById('aboutClose').addEventListener('click', () => this.closeAboutModal());
+                document.getElementById('aboutModal').addEventListener('click', (e) => {
+                    if (e.target.id === 'aboutModal') this.closeAboutModal();
+                });
+
                 // Library sort
                 this.librarySort.addEventListener('change', () => this.renderLibrary());
 
@@ -2200,6 +2326,14 @@
 
             closeModal() {
                 this.bookModal.classList.remove('active');
+            }
+
+            openAboutModal() {
+                document.getElementById('aboutModal').classList.add('active');
+            }
+
+            closeAboutModal() {
+                document.getElementById('aboutModal').classList.remove('active');
             }
 
             addToLibrary(book) {
